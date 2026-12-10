@@ -159,7 +159,12 @@ module ROM
       def node
         target.with(
           name: target.name.as(key),
-          meta: { keys: combine_keys, combine_type: result, combine_name: key }
+          meta: {
+            keys: combine_keys,
+            combine_type: result,
+            combine_name: key,
+            struct_name: target.name.relation
+          }
         )
       end
 
@@ -172,7 +177,7 @@ module ROM
         target.with(
           name: target.name.as(key),
           schema: target.schema.wrap,
-          meta: { wrap: true, combine_name: key }
+          meta: { wrap: true, combine_name: key, struct_name: target.name.relation }
         )
       end
 

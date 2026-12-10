@@ -48,9 +48,10 @@ module ROM
     def visit_relation(node)
       _, header, meta = node
       name = meta[:combine_name] || meta[:alias]
+      struct_name = meta[:struct_name] || name
       namespace = meta.fetch(:struct_namespace)
 
-      model = meta[:model] || call(name, header, namespace)
+      model = meta[:model] || call(struct_name, header, namespace)
 
       member =
         if model < Dry::Struct
