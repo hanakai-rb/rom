@@ -76,6 +76,47 @@ RSpec.describe ROM::StructCompiler, '#call' do
     end
   end
 
+  context 'with an association node using an alias' do
+    let(:users) do
+      Class.new(ROM::Relation) do
+        schema(:users) do
+          attribute :id, ROM::Types::Integer
+          attribute :name, ROM::Types::String
+        end
+      end.new([])
+    end
+
+    let(:tasks) do
+      Class.new(ROM::Relation) do
+        schema(:tasks) do
+          attribute :id, ROM::Types::Integer
+          attribute :title, ROM::Types::String
+          attribute :user_id, ROM::Types::Integer
+        end
+      end.new([])
+    end
+
+    let(:relations) { { users: users, tasks: tasks } }
+
+    let(:assoc) { build_assoc(:many_to_one, :tasks, :users, as: :author) }
+
+    it 'generates the struct for the target relation name' do
+      header = tasks.schema.map(&:to_read_ast) + [assoc.node.to_ast]
+      struct = struct_compiler.call(:tasks, header, ROM::Struct)
+      task = struct.new(id: 1, title: 'be nice', user_id: 2, author: { id: 2, name: 'Jane' })
+
+      expect(task.author.class.name).to eql('ROM::Struct::User')
+    end
+
+    it 'generates the struct for the target relation name in a wrap node' do
+      header = tasks.schema.map(&:to_read_ast) + [assoc.wrap.to_ast]
+      struct = struct_compiler.call(:tasks, header, ROM::Struct)
+      task = struct.new(id: 1, title: 'be nice', user_id: 2, author: { id: 2, name: 'Jane' })
+
+      expect(task.author.class.name).to eql('ROM::Struct::User')
+    end
+  end
+
   context 'with constrained types' do
     let(:input) do
       [:posts,

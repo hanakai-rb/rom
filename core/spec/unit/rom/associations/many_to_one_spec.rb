@@ -35,6 +35,10 @@ RSpec.describe ROM::Associations::ManyToOne do
 
       expect(wrap_node.name).to be(ROM::Relation::Name[:groups].as(:group))
     end
+
+    it 'keeps the target relation name for struct compilation' do
+      expect(assoc.wrap.meta).to include(struct_name: :groups)
+    end
   end
 
   describe '#node' do
@@ -42,6 +46,10 @@ RSpec.describe ROM::Associations::ManyToOne do
       graph_node = assoc.node
 
       expect(graph_node.name).to be(ROM::Relation::Name[:groups].as(:group))
+    end
+
+    it 'keeps the target relation name for struct compilation' do
+      expect(assoc.node.meta).to include(struct_name: :groups)
     end
   end
 
