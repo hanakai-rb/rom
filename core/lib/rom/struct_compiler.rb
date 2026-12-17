@@ -50,7 +50,7 @@ module ROM
       name = meta[:combine_name] || meta[:alias]
       namespace = meta.fetch(:struct_namespace)
 
-      model = meta[:model] || call(name, header, namespace)
+      model = meta[:model] || call(meta.fetch(:struct_name, name), header, namespace)
 
       member =
         if model < Dry::Struct

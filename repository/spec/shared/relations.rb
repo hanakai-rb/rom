@@ -65,6 +65,7 @@ RSpec.shared_context 'relations' do
         associations do
           belongs_to :user
           belongs_to :users, as: :assignee
+          belongs_to :users, as: :owner, struct: :user
           has_many :tags
           has_one :tag
         end
