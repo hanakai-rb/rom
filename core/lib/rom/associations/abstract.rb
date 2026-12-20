@@ -72,6 +72,15 @@ module ROM
         definition.name
       end
 
+      # Return the name used for the struct class of loaded association data
+      #
+      # @return [Symbol, nil]
+      #
+      # @api public
+      def struct
+        definition.struct
+      end
+
       # Return the name of a custom relation view that should be use to
       # extend or override default association view
       #
@@ -159,7 +168,7 @@ module ROM
       def node
         target.with(
           name: target.name.as(key),
-          meta: { keys: combine_keys, combine_type: result, combine_name: key }
+          meta: { keys: combine_keys, combine_type: result, combine_name: key, **struct_meta }
         )
       end
 
@@ -172,8 +181,17 @@ module ROM
         target.with(
           name: target.name.as(key),
           schema: target.schema.wrap,
-          meta: { wrap: true, combine_name: key }
+          meta: { wrap: true, combine_name: key, **struct_meta }
         )
+      end
+
+      # Return meta for a custom struct class name, if one is configured
+      #
+      # @return [Hash]
+      #
+      # @api private
+      def struct_meta
+        struct ? { struct_name: struct } : EMPTY_HASH
       end
 
       # Prepare association's target relation for composition

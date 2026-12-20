@@ -18,6 +18,13 @@ RSpec.describe 'ROM repository' do
     ])
   end
 
+  it 'uses the struct name set on an aliased association for wrapped nodes' do
+    task = repo.tasks.wrap(:owner).by_pk(1).one!
+
+    expect(task.owner.class.name).to eql('ROM::Struct::User')
+    expect(task.owner.name).to eql('Joe')
+  end
+
   it 'loads a combine relation with one parent' do
     task = repo.tasks.combine(:user).by_pk(2).first.to_h
 
@@ -286,6 +293,32 @@ RSpec.describe 'ROM repository' do
         expect(user.tasks[0].title).to eql('Jane Task')
         expect(user.tasks[0].class).to be < Test::Task
         expect(user.tasks[0].class.name).to eql(Test::Task.name)
+      end
+
+      it 'uses the association alias for the struct class of aliased graph nodes' do
+        task = repo.tasks.combine(:assignee).by_pk(1).one!
+
+        expect(task.assignee.class).to be < Test::Assignee
+      end
+
+      context 'with a struct name set on an aliased association' do
+        before do
+          module Test
+            class User < ROM::Struct
+              def display_name = "User: #{name}"
+            end
+          end
+        end
+
+        it 'uses the configured struct class for combined nodes' do
+          task = repo.tasks.combine(:owner).by_pk(1).one!
+
+          expect(task.owner.class).to be < Test::User
+          expect(task.owner.display_name).to eql('User: Joe')
+          expect(task.to_h).to eql(
+            id: 1, user_id: 2, title: 'Joe Task', owner: { id: 2, name: 'Joe' }
+          )
+        end
       end
     end
   end

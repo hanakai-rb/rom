@@ -1,5 +1,9 @@
 ## unreleased
 
+### Added
+
+- [rom-core] Associations accept a `struct:` option to set the struct class name of aliased associations, e.g. `belongs_to :users, as: :owner, struct: :user` (#701) (@IslamElsayed)
+
 ### Fixed
 
 - [rom-core] `Relation::Combined#command(:create)` no longer fails with `NoMethodError` on `CommandProxy#new` when the adapter's create command is restrictable (@flash-gordon)

@@ -43,6 +43,11 @@ module ROM
         #   @return [Symbol] An optional association alias
         option :as, Types::Strict::Symbol.optional, optional: true
 
+        # @!attribute [r] struct
+        #   @return [Symbol] An optional name for the struct class of loaded
+        #                    association data (defaults to the association key)
+        option :struct, Types::Strict::Symbol.optional, optional: true
+
         # @!attribute [r] foreign_key
         #   @return [Symbol] an optional association alias name
         option :foreign_key, Types::Optional::Strict::Symbol, optional: true
@@ -65,6 +70,8 @@ module ROM
         # @param [Symbol] target The name of the target dataset
         # @param [Hash] opts The option hash
         # @option opts [Symbol] :as The name of the association (defaults to target)
+        # @option opts [Symbol] :struct The name used for the struct class of loaded
+        #                               association data (defaults to the association key)
         # @option opts [Symbol] :relation The name of the target relation (defaults to target)
         # @option opts [Symbol] :foreign_key The name of a custom foreign key
         # @option opts [Symbol] :view The name of a custom relation view
