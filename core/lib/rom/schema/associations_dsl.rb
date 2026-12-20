@@ -140,6 +140,12 @@ module ROM
 
       # Shortcut for many_to_one which sets alias automatically
       #
+      # When combining associations with automatic struct mapping, the alias
+      # also determines the struct name. For example, with
+      # `belongs_to :users, as: :author`, ROM looks up `Author` in the
+      # configured struct namespace. To share custom methods defined on
+      # `User`, define `Author` as a subclass of `User` in that namespace.
+      #
       # @example with an alias (relation identifier is inferred via pluralization)
       #   belongs_to :user
       #

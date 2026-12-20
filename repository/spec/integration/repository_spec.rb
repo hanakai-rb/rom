@@ -30,6 +30,15 @@ RSpec.describe 'ROM repository' do
     expect(task).to eql(id: 1, user_id: 2, title: 'Joe Task', assignee: { id: 2, name: 'Joe' })
   end
 
+  it 'uses the belongs_to alias to look up the associated struct' do
+    repo_class.struct_namespace(Test)
+    Test.const_set(:Assignee, Class.new(ROM::Struct))
+
+    task = repo.tasks.combine(:assignee).by_pk(1).one!
+
+    expect(task.assignee).to be_a(Test::Assignee)
+  end
+
   it 'loads a combined relation with many children' do
     users = repo.users.combine(:tasks).to_a.map(&:to_h)
 
